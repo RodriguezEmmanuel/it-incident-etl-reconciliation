@@ -73,12 +73,12 @@ print(df_clean[["ticket_id", "user_norm", "dept_norm", "phone_clean", "signoff_n
 #CRUCE Y AUDITORÍA CON SQL (SQLITE)
 #***********************************
 
-# 1. Creamos una base de datos SQLite temporal en memoria RAM y cargamos las tablas
+#base de datos SQLite temporal en memoria RAM y cargamos las tablas
 conn = sqlite3.connect(":memory:")
 df_clean.to_sql("tickets", conn, index=False, if_exists="replace")
 df_users.to_sql("users", conn, index=False, if_exists="replace")
 
-# 2. Consulta SQL: Cruza reportes con catálogo (LEFT JOIN) y valida reglas de cierre
+#Consulta SQL: Cruza reportes con catálogo (LEFT JOIN) y valida reglas de cierre
 audit_query = """
 SELECT 
     t.ticket_id,
@@ -116,25 +116,25 @@ conn.close()
 #***********************************
 os.makedirs("data/processed", exist_ok=True)
 
-# 1. Separamos los 100% válidos (quitando la columna auxiliar audit_status)
+#separacion de los 100% válidos (quitando la columna auxiliar audit_status)
 df_valid = df_audited[df_audited["audit_status"] == "VALIDO"].drop(columns=["audit_status"])
 
-# 2. Separamos los que fallaron las reglas SQL y renombramos la columna de error
+#separacion de los que fallaron las reglas SQL y renombramos la columna de error
 df_sql_errors = df_audited[df_audited["audit_status"] != "VALIDO"].rename(
     columns={"audit_status": "rejection_reason"}
 )
 
-# 3. Unimos los duplicados del Paso 2 con los errores del Paso 4 en un solo log
+#unificacion de los duplicados del Paso 2 con los errores del Paso 4 en un solo log
 df_all_errors = pd.concat([
     df_duplicates[["ticket_id", "reported_by", "rejection_reason"]],
     df_sql_errors[["ticket_id", "reported_by", "rejection_reason"]]
 ], ignore_index=True)
 
-# 4. Guardamos los CSV finales en data/processed/
+#guarda los CSV finales en data/processed/
 df_valid.to_csv("data/processed/tickets_clean_ready.csv", index=False, encoding="utf-8")
 df_all_errors.to_csv("data/processed/reconciliation_errors.csv", index=False, encoding="utf-8")
 
-# 5. Verificación matemática (Cuadre)
+#Verificacion matematica (Cuadre)
 total_valid = len(df_valid)
 total_rejected = len(df_all_errors)
 is_balanced = (total_input == (total_valid + total_rejected))
@@ -143,13 +143,13 @@ summary = f"""
 ====================================================
 REPORTE DE CONCILIACIÓN DE DATOS (SICAS -> CRM)
 ====================================================
-1. Total de registros leídos (Origen):      {total_input}
+1. Total de registros leidos (Origen):      {total_input}
 2. Registros limpios listos para migrar:    {total_valid}
-3. Registros enviados a revisión/limpieza:  {total_rejected}
+3. Registros enviados a revision/limpieza:  {total_rejected}
    - Duplicados detectados:                 {len(df_duplicates)}
-   - Incompletos o sin relación en destino: {len(df_sql_errors)}
+   - Incompletos o sin relacion en destino: {len(df_sql_errors)}
 ----------------------------------------------------
-VERIFICACIÓN DE INTEGRIDAD (CUADRE):        {"EXITOSO (100% trazabilidad)" if is_balanced else "ERROR DE CUADRE"}
+VERIFICACION DE INTEGRIDAD (CUADRE):        {"EXITOSO (100% trazabilidad)" if is_balanced else "ERROR DE CUADRE"}
 ====================================================
 """
 
