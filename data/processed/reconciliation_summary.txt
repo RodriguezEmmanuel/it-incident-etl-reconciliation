@@ -1,0 +1,11 @@
+====================================================
+REPORTE DE CONCILIACIÓN DE DATOS (SICAS -> CRM)
+====================================================
+1. Total de registros leídos (Origen):      6
+2. Registros limpios listos para migrar:    3
+3. Registros enviados a revisión/limpieza:  3
+   - Duplicados detectados:                 1
+   - Incompletos o sin relación en destino: 2
+----------------------------------------------------
+VERIFICACIÓN DE INTEGRIDAD (CUADRE):        EXITOSO (100% trazabilidad)
+====================================================

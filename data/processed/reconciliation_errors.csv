@@ -1,0 +1,4 @@
+ticket_id,reported_by,rejection_reason
+REP-1001,Carlos Mendoza Ruiz,Folio de reporte duplicado
+REP-1004,Ana Sofia Herrera,Registro incompleto: Solucionado sin firma o sin fecha de cierre
+REP-1005,Roberto Gomez (Eventual),Error de relación: Usuario no existe en catálogo destino
